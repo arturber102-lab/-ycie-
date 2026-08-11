@@ -1,34 +1,61 @@
 <!DOCTYPE html>
-
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-
-<title>LIFE CITY 3D — PRO SIMULATION ENGINE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LIFE CITY 3D</title>
 
 <style>
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
 html,body{
     margin:0;
     width:100%;
     height:100%;
     overflow:hidden;
-    background:#000;
-    font-family:system-ui,Arial,sans-serif;
-    touch-action:none;
+    background:#111827;
+    font-family:Arial,sans-serif;
 }
 
-/* =========================
-   CANVAS
-========================= */
 canvas{
     display:block;
 }
 
-/* =========================
-   UI LAYER
-========================= */
+#loading{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background:#111827;
+    color:white;
+    font-size:24px;
+}
+
+#loading small{
+    margin-top:12px;
+    color:#9ca3af;
+    font-size:14px;
+}
+
+#error{
+    display:none;
+    position:fixed;
+    inset:15px;
+    z-index:200;
+    padding:20px;
+    overflow:auto;
+    background:#200909;
+    color:white;
+    border:2px solid #ef4444;
+    border-radius:16px;
+}
+
 #ui{
     position:fixed;
     inset:0;
@@ -36,90 +63,67 @@ canvas{
     color:white;
 }
 
-/* =========================
-   STATS PANEL (REALISTIC HUD)
-========================= */
 #stats{
     position:absolute;
     top:12px;
     left:12px;
-    padding:14px 16px;
+    padding:12px;
+    min-width:160px;
+    background:rgba(0,0,0,.65);
     border-radius:14px;
-    background:linear-gradient(145deg,#07111df2,#0b1a2af2);
-    border:1px solid #ffffff22;
-    backdrop-filter:blur(10px);
     font-size:13px;
-    line-height:1.6;
-    box-shadow:0 10px 30px #00000055;
+    line-height:1.7;
 }
 
 #stats b{
-    color:#ffd54a;
+    color:#ffd166;
 }
 
-/* =========================
-   CROSSHAIR
-========================= */
+#title{
+    position:absolute;
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:8px 14px;
+    border-radius:12px;
+    background:rgba(0,0,0,.6);
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+#message{
+    display:none;
+    position:absolute;
+    left:50%;
+    bottom:24%;
+    transform:translateX(-50%);
+    padding:12px 18px;
+    max-width:85%;
+    background:rgba(0,0,0,.85);
+    border-radius:12px;
+    text-align:center;
+}
+
 #crosshair{
     position:absolute;
     left:50%;
     top:50%;
     width:10px;
     height:10px;
-    margin:-5px;
-    border:1px solid #ffffffcc;
+    transform:translate(-50%,-50%);
+    border:1px solid white;
     border-radius:50%;
-    opacity:.85;
 }
 
-/* =========================
-   MESSAGE BOX
-========================= */
-#message{
-    position:absolute;
-    left:50%;
-    bottom:22%;
-    transform:translateX(-50%);
-    padding:14px 20px;
-    background:#000c;
-    border:1px solid #ffffff22;
-    border-radius:12px;
-    font-weight:600;
-    display:none;
-    text-align:center;
-    max-width:80%;
-}
-
-/* =========================
-   INTERACT BUTTON
-========================= */
-#interact{
-    position:absolute;
-    right:20px;
-    bottom:30px;
-    width:78px;
-    height:78px;
-    border-radius:50%;
-    border:2px solid #ffffff66;
-    background:radial-gradient(circle,#1a1f2a,#0b0f18);
-    color:white;
-    font-size:22px;
-    pointer-events:auto;
-    box-shadow:0 10px 25px #00000066;
-}
-
-/* =========================
-   JOYSTICK
-========================= */
 #joystick{
     position:absolute;
     left:25px;
-    bottom:30px;
+    bottom:25px;
     width:130px;
     height:130px;
     border-radius:50%;
-    background:#ffffff12;
-    border:2px solid #ffffff22;
+    background:rgba(255,255,255,.10);
+    border:2px solid rgba(255,255,255,.25);
     pointer-events:auto;
 }
 
@@ -127,592 +131,1228 @@ canvas{
     position:absolute;
     left:50%;
     top:50%;
-    width:58px;
-    height:58px;
-    margin:-29px;
+    width:55px;
+    height:55px;
+    margin-left:-27.5px;
+    margin-top:-27.5px;
     border-radius:50%;
-    background:#ffffff66;
+    background:rgba(255,255,255,.3);
 }
 
-/* =========================
-   LOOK AREA
-========================= */
 #look{
     position:absolute;
     right:0;
     top:0;
-    width:55%;
-    height:75%;
+    width:60%;
+    height:80%;
     pointer-events:auto;
 }
 
-/* =========================
-   HELP PANEL
-========================= */
-#help{
+#interact{
+    position:absolute;
+    right:25px;
+    bottom:35px;
+    width:75px;
+    height:75px;
+    border:2px solid rgba(255,255,255,.35);
+    border-radius:50%;
+    background:rgba(0,0,0,.65);
+    color:white;
+    font-size:25px;
+    pointer-events:auto;
+}
+
+#menuButton{
     position:absolute;
     right:12px;
-    top:12px;
-    padding:10px 12px;
+    top:60px;
+    padding:10px 14px;
+    border:0;
     border-radius:10px;
-    background:#07111dcc;
-    font-size:11px;
-    color:#b8c4d5;
-}
-
-/* =========================
-   MENU
-========================= */
-#menu{
-    position:absolute;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    width:min(92%,460px);
-    padding:24px;
-    background:#07111df2;
-    border:1px solid #ffffff22;
-    border-radius:20px;
-    display:none;
+    background:rgba(0,0,0,.7);
+    color:white;
     pointer-events:auto;
 }
 
-#menu h2{
-    margin-top:0;
+#menu{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,.65);
+    pointer-events:auto;
 }
 
-.menuButton{
+.panel{
+    width:90%;
+    max-width:420px;
+    padding:22px;
+    border-radius:20px;
+    background:#111827;
+    color:white;
+}
+
+.panel button{
     width:100%;
     padding:14px;
     margin-top:10px;
     border:0;
     border-radius:10px;
-    background:#1d4ed8;
+    background:#2563eb;
     color:white;
-    font-weight:700;
-}
-
-/* =========================
-   DESKTOP MODE
-========================= */
-@media(min-width:800px){
-    #joystick,#look,#interact{
-        display:none;
-    }
+    font-weight:bold;
 }
 </style>
-
 </head>
 
 <body>
 
+<div id="loading">
+    🌆 LIFE CITY 3D
+    <small>Ładowanie miasta...</small>
+</div>
+
+<div id="error">
+    <h2>❌ Błąd</h2>
+    <p id="errorText"></p>
+</div>
+
 <div id="ui">
 
-<div id="stats">
-    💰 <b id="money">1000</b> zł<br>
-    ⚡ Energia: <b id="energy">100</b>%<br>
-    😊 Nastrój: <b id="mood">75</b>%<br>
-    😎 Aura: <b id="aura">10</b><br>
-    🏠 Status: <b>Wynajęte mieszkanie</b><br>
-    🕐 <b id="clock">08:00</b>
+    <div id="title">LIFE CITY</div>
+
+    <div id="stats">
+        💰 <b id="money">1 000</b> zł<br>
+        ⚡ Energia: <b id="energy">100</b>%<br>
+        😊 Humor: <b id="mood">75</b>%<br>
+        😎 Aura: <b id="aura">10</b><br>
+        🕐 <b id="time">08:00</b>
+    </div>
+
+    <button id="menuButton">☰</button>
+
+    <div id="crosshair"></div>
+
+    <div id="message"></div>
+
+    <div id="joystick">
+        <div id="stick"></div>
+    </div>
+
+    <div id="look"></div>
+
+    <button id="interact">E</button>
+
 </div>
-
-<div id="help">
-    WASD / joystick — ruch<br>
-    ekran — kamera<br>
-    E — interakcja
-</div>
-
-<div id="crosshair"></div>
-
-<div id="message"></div>
-
-<div id="joystick">
-    <div id="stick"></div>
-</div>
-
-<div id="look"></div>
-
-<button id="interact">E</button>
 
 <div id="menu">
-    <h2>📱 LIFE CITY 3D — SIMULATION CORE</h2>
-    <p>Zaawansowany system życia miejskiego (prototyp).</p>
-    <button class="menuButton" onclick="closeMenu()">
-        Wróć do symulacji
-    </button>
-</div>
+
+    <div class="panel">
+
+        <h2>📱 LIFE CITY</h2>
+
+        <p>Symulator życia 3D.</p>
+
+        <p>
+            🏠 Dom<br>
+            💼 Praca<br>
+            ☕ Kawiarnia<br>
+            💇 Fryzjer<br>
+            🛍️ Sklepy<br>
+            💬 Relacje z NPC
+        </p>
+
+        <button id="closeMenu">
+            Wróć do gry
+        </button>
+
+        <button id="resetGame">
+            ♻️ Reset gry
+        </button>
+
+    </div>
 
 </div>
+
+<script type="importmap">
+{
+    "imports":{
+        "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+    }
+}
+</script>
 
 <script type="module">
 
-import * as THREE from
-""https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js)";
+import * as THREE from "three";
 
-import { GLTFLoader } from
-""https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" (https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js)";
 
-/* =========================================================
-   CORE SIMULATION ENGINE (REALISTIC SYSTEM ARCHITECTURE)
-========================================================= */
+/* ================================
+   ZMIENNE
+================================ */
 
-const game = {
+const SAVE_KEY="LIFE_CITY_SAVE";
 
+const game={
     money:1000,
     energy:100,
     mood:75,
     aura:10,
-
     hour:8,
-    minute:0,
-
-    job:false,
-    relationship:0,
-    stress:12,
-    reputation:5,
-
-    inventory:[],
-    clothes:"Casual",
-
-    lastSave:Date.now(),
-
-    version:"1.0.0-PRO"
-
+    minute:0
 };
 
-/* =========================
-   SAVE SYSTEM (ROBUST)
-========================= */
+
+/* ================================
+   ZAPIS
+================================ */
 
 function save(){
-    try{
-        localStorage.setItem(
-            "LIFE_CITY_SAVE_PRO",
-            JSON.stringify(game)
-        );
-    }catch(e){
-        console.warn("Save error",e);
-    }
+    localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify(game)
+    );
 }
 
 function load(){
-    const data =
-        localStorage.getItem("LIFE_CITY_SAVE_PRO");
 
-    if(data){
-        Object.assign(game,JSON.parse(data));
+    try{
+
+        const data=
+            localStorage.getItem(SAVE_KEY);
+
+        if(data){
+            Object.assign(
+                game,
+                JSON.parse(data)
+            );
+        }
+
+    }catch(e){
+        console.log(e);
     }
 }
 
-/* =========================
-   THREE.JS WORLD
-========================= */
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fc5e8);
-scene.fog = new THREE.Fog(0x9fc5e8,70,320);
+/* ================================
+   UI
+================================ */
 
-const camera = new THREE.PerspectiveCamera(
-    75,innerWidth/innerHeight,0.05,500
+function updateUI(){
+
+    document.getElementById("money")
+        .textContent=
+        Math.floor(game.money)
+        .toLocaleString("pl-PL");
+
+    document.getElementById("energy")
+        .textContent=
+        Math.round(game.energy);
+
+    document.getElementById("mood")
+        .textContent=
+        Math.round(game.mood);
+
+    document.getElementById("aura")
+        .textContent=
+        Math.round(game.aura);
+
+    document.getElementById("time")
+        .textContent=
+        String(Math.floor(game.hour))
+        .padStart(2,"0")
+        +":"+
+        String(Math.floor(game.minute))
+        .padStart(2,"0");
+}
+
+
+/* ================================
+   SCENA
+================================ */
+
+const scene=new THREE.Scene();
+
+scene.background=
+    new THREE.Color(0x86b5d8);
+
+scene.fog=
+    new THREE.Fog(
+        0x86b5d8,
+        60,
+        240
+    );
+
+
+const camera=
+    new THREE.PerspectiveCamera(
+        70,
+        innerWidth/innerHeight,
+        .05,
+        500
+    );
+
+camera.position.set(
+    0,
+    1.7,
+    25
 );
 
-camera.position.set(0,1.7,12);
 
-const renderer = new THREE.WebGLRenderer({
-    antialias:true,
-    powerPreference:"high-performance"
-});
+/* ================================
+   RENDERER
+================================ */
 
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+let renderer;
+
+try{
+
+    renderer=
+        new THREE.WebGLRenderer({
+            antialias:true,
+            powerPreference:"high-performance"
+        });
+
+}catch(e){
+
+    document.getElementById("loading")
+        .style.display="none";
+
+    document.getElementById("error")
+        .style.display="block";
+
+    document.getElementById("errorText")
+        .textContent=
+        "Twoje urządzenie lub przeglądarka nie obsługuje WebGL.";
+
+    throw e;
+}
+
+
+renderer.setPixelRatio(
+    Math.min(
+        window.devicePixelRatio || 1,
+        1.5
+    )
+);
+
+renderer.setSize(
+    innerWidth,
+    innerHeight
+);
+
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 
 document.body.appendChild(renderer.domElement);
 
-/* =========================
-   LIGHTING SYSTEM
-========================= */
 
-const sun = new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(80,120,50);
-sun.castShadow=true;
-scene.add(sun);
+/* ================================
+   ŚWIATŁO
+================================ */
 
-const ambient = new THREE.HemisphereLight(0xcce6ff,0x303030,1.4);
-scene.add(ambient);
-
-/* =========================
-   MATERIAL LIBRARY
-========================= */
-
-const MAT = {
-    grass:new THREE.MeshStandardMaterial({color:0x4b7f42,roughness:1}),
-    road:new THREE.MeshStandardMaterial({color:0x25282c,roughness:.95}),
-    sidewalk:new THREE.MeshStandardMaterial({color:0x9b9b9b,roughness:.9})
-};
-
-/* =========================
-   WORLD GENERATION SYSTEM
-========================= */
-
-const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(500,500),
-    MAT.grass
-);
-
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-/* =========================
-   PROCEDURAL BUILDINGS
-========================= */
-
-function building(x,z,w,h,d,color,name){
-
-    const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w,h,d),
-        new THREE.MeshStandardMaterial({
-            color,
-            roughness:.85,
-            metalness:.05
-        })
+const skyLight=
+    new THREE.HemisphereLight(
+        0xd8efff,
+        0x304030,
+        1.8
     );
 
-    mesh.position.set(x,h/2,z);
-    mesh.castShadow=true;
-    mesh.receiveShadow=true;
+scene.add(skyLight);
 
-    mesh.userData={type:"building",name};
 
-    scene.add(mesh);
+const sun=
+    new THREE.DirectionalLight(
+        0xffffff,
+        2
+    );
 
-    /* procedural windows (optimized grid) */
-    for(let y=2;y<h-1;y+=2.5){
-        for(let i=-w/2+1.3;i<w/2;i+=2.6){
+sun.position.set(
+    80,
+    100,
+    50
+);
 
-            const win = new THREE.Mesh(
-                new THREE.BoxGeometry(.8,1,.08),
-                new THREE.MeshStandardMaterial({
-                    color:0x77bde8,
-                    emissive:0x112233
-                })
+sun.castShadow=true;
+
+sun.shadow.mapSize.width=1024;
+sun.shadow.mapSize.height=1024;
+
+scene.add(sun);
+
+
+/* ================================
+   MATERIAŁ
+================================ */
+
+function mat(color){
+
+    return new THREE.MeshStandardMaterial({
+        color:color,
+        roughness:.8
+    });
+
+}
+
+
+/* ================================
+   ZIEMIA
+================================ */
+
+const ground=
+    new THREE.Mesh(
+        new THREE.PlaneGeometry(
+            400,
+            400
+        ),
+        mat(0x4e7445)
+    );
+
+ground.rotation.x=-Math.PI/2;
+
+ground.receiveShadow=true;
+
+scene.add(ground);
+
+
+/* ================================
+   DROGI
+================================ */
+
+function road(
+    x,
+    z,
+    width,
+    depth
+){
+
+    const r=
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                width,
+                .05,
+                depth
+            ),
+            mat(0x25282d)
+        );
+
+    r.position.set(
+        x,
+        .025,
+        z
+    );
+
+    scene.add(r);
+}
+
+road(0,0,18,220);
+road(0,0,220,18);
+road(-55,0,10,220);
+road(55,0,10,220);
+road(0,-55,220,10);
+road(0,55,220,10);
+
+
+/* ================================
+   INTERAKCJE
+================================ */
+
+const interactables=[];
+
+
+/* ================================
+   BUDYNKI
+================================ */
+
+function building(
+    x,
+    z,
+    width,
+    height,
+    depth,
+    color,
+    name
+){
+
+    const b=
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                width,
+                height,
+                depth
+            ),
+            mat(color)
+        );
+
+    b.position.set(
+        x,
+        height/2,
+        z
+    );
+
+    b.castShadow=true;
+    b.receiveShadow=true;
+
+    b.userData={
+        type:"building",
+        name:name
+    };
+
+    scene.add(b);
+
+    interactables.push(b);
+
+
+    const windowMaterial=
+        new THREE.MeshStandardMaterial({
+            color:0x76b5d4,
+            roughness:.3,
+            metalness:.2
+        });
+
+
+    for(
+        let y=3;
+        y<height-1;
+        y+=3
+    ){
+
+        for(
+            let wx=-width/2+2;
+            wx<width/2-1;
+            wx+=3
+        ){
+
+            const w=
+                new THREE.Mesh(
+                    new THREE.BoxGeometry(
+                        1.2,
+                        1.1,
+                        .08
+                    ),
+                    windowMaterial
+                );
+
+            w.position.set(
+                x+wx,
+                y,
+                z-depth/2-.05
             );
 
-            win.position.set(x+i,y,z-d/2-.04);
-            scene.add(win);
+            scene.add(w);
         }
     }
 }
 
-/* =========================
-   CITY LAYOUT (REALISTIC GRID)
-========================= */
 
-const CITY = [
-    [-35,-35,24,30,20,0x9d6b52,"Apartamenty"],
-    [35,-35,25,45,20,0x596b7c,"Wieżowiec"],
-    [-35,35,25,22,22,0x836a4f,"Hotel"],
-    [35,35,30,18,25,0x6e7880,"Centrum handlowe"],
-    [0,-55,35,12,20,0x6f7276,"Biuro"]
-];
+building(
+    -35,
+    -35,
+    28,
+    28,
+    22,
+    0x80634f,
+    "Mieszkanie"
+);
 
-CITY.forEach(b=>building(...b));
+building(
+    35,
+    -35,
+    28,
+    40,
+    22,
+    0x596979,
+    "Biuro"
+);
 
-/* =========================
-   ROADS SYSTEM
-========================= */
+building(
+    -35,
+    35,
+    28,
+    20,
+    22,
+    0x9a7655,
+    "Hotel"
+);
 
-function road(x,z,w,d){
-    const r = new THREE.Mesh(
-        new THREE.BoxGeometry(w,.04,d),
-        MAT.road
-    );
-    r.position.set(x,.02,z);
-    r.receiveShadow=true;
-    scene.add(r);
-}
+building(
+    35,
+    35,
+    35,
+    18,
+    25,
+    0x68737c,
+    "Centrum handlowe"
+);
 
-road(0,0,18,160);
-road(0,0,160,18);
-road(-12,0,5,160);
-road(12,0,5,160);
-road(0,-12,160,5);
-road(0,12,160,5);
+building(
+    0,
+    -80,
+    18,
+    8,
+    15,
+    0x75482f,
+    "Kawiarnia"
+);
 
-/* =========================
-   TREE SYSTEM (OPTIMIZED)
-========================= */
+building(
+    0,
+    80,
+    18,
+    8,
+    15,
+    0x40566b,
+    "Fryzjer"
+);
+
+
+/* ================================
+   DRZEWA
+================================ */
 
 function tree(x,z){
 
-    const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(.3,.4,3,8),
-        new THREE.MeshStandardMaterial({color:0x5b3925})
+    const trunk=
+        new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                .3,
+                .4,
+                3,
+                8
+            ),
+            mat(0x60412b)
+        );
+
+    trunk.position.set(
+        x,
+        1.5,
+        z
     );
 
-    trunk.position.set(x,1.5,z);
+    trunk.castShadow=true;
+
     scene.add(trunk);
 
-    const leaves = new THREE.Mesh(
-        new THREE.SphereGeometry(2.2,12,10),
-        new THREE.MeshStandardMaterial({color:0x26733b})
+
+    const crown=
+        new THREE.Mesh(
+            new THREE.SphereGeometry(
+                2.2,
+                12,
+                10
+            ),
+            mat(0x28613a)
+        );
+
+    crown.position.set(
+        x,
+        4,
+        z
     );
 
-    leaves.position.set(x,4,z);
-    scene.add(leaves);
+    crown.castShadow=true;
+
+    scene.add(crown);
 }
 
-for(let i=0;i<120;i++){
 
-    const x=(Math.random()-.5)*180;
-    const z=(Math.random()-.5)*180;
+for(let i=0;i<70;i++){
 
-    if(Math.abs(x)<15||Math.abs(z)<15) continue;
+    const x=
+        (Math.random()-.5)*190;
+
+    const z=
+        (Math.random()-.5)*190;
+
+    if(
+        Math.abs(x)<20 ||
+        Math.abs(z)<20
+    ){
+        continue;
+    }
 
     tree(x,z);
 }
 
-/* =========================
-   NPC SYSTEM (AI SIMULATION)
-========================= */
+
+/* ================================
+   NPC
+================================ */
 
 const npcs=[];
 
-function createNPC(x,z,shirt){
+const names=[
+    "Kasia",
+    "Ola",
+    "Julia",
+    "Natalia",
+    "Adam",
+    "Marek",
+    "Bartek",
+    "Tomek",
+    "Michał",
+    "Ania"
+];
 
-    const group = new THREE.Group();
 
-    const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(.42,1.05,6,10),
-        new THREE.MeshStandardMaterial({color:shirt})
-    );
+function npc(x,z){
 
-    body.position.y=1.05;
+    const group=
+        new THREE.Group();
+
+
+    const body=
+        new THREE.Mesh(
+            new THREE.CapsuleGeometry(
+                .4,
+                1,
+                6,
+                10
+            ),
+            mat(
+                [
+                    0x2563eb,
+                    0xdc2626,
+                    0x16a34a,
+                    0x9333ea,
+                    0xea580c
+                ][
+                    Math.floor(
+                        Math.random()*5
+                    )
+                ]
+            )
+        );
+
+    body.position.y=1;
+
+    body.castShadow=true;
+
     group.add(body);
 
-    const head = new THREE.Mesh(
-        new THREE.SphereGeometry(.34,16,12),
-        new THREE.MeshStandardMaterial({color:0xd9a77a})
-    );
 
-    head.position.y=1.95;
+    const head=
+        new THREE.Mesh(
+            new THREE.SphereGeometry(
+                .34,
+                16,
+                12
+            ),
+            mat(0xd29a72)
+        );
+
+    head.position.y=1.9;
+
+    head.castShadow=true;
+
     group.add(head);
 
-    group.position.set(x,0,z);
+
+    group.position.set(
+        x,
+        0,
+        z
+    );
+
 
     group.userData={
         type:"npc",
-        name:["Kasia","Marek","Ola","Adam","Julia","Bartek","Natalia","Tomek"][Math.floor(Math.random()*8)],
-        relationship:Math.floor(Math.random()*40),
-        target:null,
-        mood:50+Math.random()*50
+        name:
+            names[
+                Math.floor(
+                    Math.random()*names.length
+                )
+            ],
+        relation:0,
+        target:null
     };
+
 
     scene.add(group);
+
     npcs.push(group);
+
+    interactables.push(group);
 }
 
-for(let i=0;i<35;i++){
-    createNPC(
-        (Math.random()-.5)*120,
-        (Math.random()-.5)*120,
-        [0x2563eb,0xdc2626,0x16a34a,0x9333ea,0xea580c][Math.floor(Math.random()*5)]
+
+for(let i=0;i<20;i++){
+
+    npc(
+        (Math.random()-.5)*170,
+        (Math.random()-.5)*170
     );
 }
 
-/* =========================
-   CAR SYSTEM
-========================= */
 
-const cars=[];
+/* ================================
+   GRACZ
+================================ */
 
-function createCar(x,z,color){
+let yaw=0;
+let pitch=0;
 
-    const car = new THREE.Group();
+const playerSpeed=5;
 
-    const body = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2,.7,4.2),
-        new THREE.MeshStandardMaterial({
-            color,metalness:.4,roughness:.35
-        })
-    );
 
-    body.position.y=.7;
-    car.add(body);
-
-    const roof = new THREE.Mesh(
-        new THREE.BoxGeometry(1.65,.55,1.8),
-        new THREE.MeshStandardMaterial({
-            color:0x20242a
-        })
-    );
-
-    roof.position.set(0,1.2,-.15);
-    car.add(roof);
-
-    car.position.set(x,0,z);
-
-    car.userData={
-        type:"car",
-        speed:.02+Math.random()*.03
-    };
-
-    scene.add(car);
-    cars.push(car);
-}
-
-for(let i=0;i<12;i++){
-    createCar(-70+i*15,Math.random()*10-5,[0xef4444,0x2563eb,0xffffff,0x111827,0xf59e0b][Math.floor(Math.random()*5)]);
-}
-
-/* =========================
-   PLAYER SYSTEM
-========================= */
-
-const player={
-    position:camera.position,
-    velocity:new THREE.Vector3(),
-    speed:5,
-    yaw:0,
-    pitch:0
-};
-
-/* =========================
-   INPUT SYSTEM
-========================= */
+/* ================================
+   KLAWIATURA
+================================ */
 
 const keys={};
 
-addEventListener("keydown",e=>keys[e.code]=true);
-addEventListener("keyup",e=>keys[e.code]=false);
+window.addEventListener(
+    "keydown",
+    e=>{
 
-/* joystick */
-let joyX=0,joyY=0,joyActive=false;
+        keys[e.code]=true;
 
-const joystick=document.getElementById("joystick");
-const stick=document.getElementById("stick");
+        if(e.code==="KeyE"){
+            interact();
+        }
 
-function moveJoy(e){
-    const rect=joystick.getBoundingClientRect();
-    const t=e.touches?e.touches[0]:e;
+        if(e.code==="Escape"){
+            openMenu();
+        }
 
-    let x=t.clientX-(rect.left+rect.width/2);
-    let y=t.clientY-(rect.top+rect.height/2);
+    }
+);
 
-    const max=45;
-    const len=Math.hypot(x,y);
+window.addEventListener(
+    "keyup",
+    e=>{
+        keys[e.code]=false;
+    }
+);
 
-    if(len>max){
-        x=x/len*max;
-        y=y/len*max;
+
+/* ================================
+   JOYSTICK
+================================ */
+
+const joystick=
+    document.getElementById(
+        "joystick"
+    );
+
+const stick=
+    document.getElementById(
+        "stick"
+    );
+
+let joyX=0;
+let joyY=0;
+
+
+function joystickMove(touch){
+
+    const rect=
+        joystick.getBoundingClientRect();
+
+    let x=
+        touch.clientX-
+        (rect.left+rect.width/2);
+
+    let y=
+        touch.clientY-
+        (rect.top+rect.height/2);
+
+    const max=43;
+
+    const distance=
+        Math.hypot(x,y);
+
+    if(distance>max){
+
+        x=x/distance*max;
+        y=y/distance*max;
+
     }
 
-    stick.style.transform=`translate(${x}px,${y}px)`;
     joyX=x/max;
     joyY=y/max;
+
+    stick.style.transform=
+        `translate(${x}px,${y}px)`;
 }
 
-joystick.addEventListener("touchstart",e=>{joyActive=true;moveJoy(e);},{passive:true});
-joystick.addEventListener("touchmove",e=>{if(joyActive)moveJoy(e);},{passive:true});
-joystick.addEventListener("touchend",()=>{joyActive=false;joyX=joyY=0;stick.style.transform="translate(0,0)";});
 
-/* camera look */
-const look=document.getElementById("look");
-let looking=false,lastX=0,lastY=0;
+joystick.addEventListener(
+    "touchstart",
+    e=>{
+        joystickMove(
+            e.touches[0]
+        );
+    },
+    {passive:true}
+);
 
-look.addEventListener("touchstart",e=>{
-    looking=true;
-    lastX=e.touches[0].clientX;
-    lastY=e.touches[0].clientY;
-},{passive:true});
 
-look.addEventListener("touchmove",e=>{
-    if(!looking)return;
+joystick.addEventListener(
+    "touchmove",
+    e=>{
+        joystickMove(
+            e.touches[0]
+        );
+    },
+    {passive:true}
+);
 
-    const x=e.touches[0].clientX;
-    const y=e.touches[0].clientY;
 
-    player.yaw-=(x-lastX)*.004;
-    player.pitch-=(y-lastY)*.004;
+joystick.addEventListener(
+    "touchend",
+    ()=>{
+        joyX=0;
+        joyY=0;
+        stick.style.transform=
+            "translate(0,0)";
+    }
+);
 
-    player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));
 
-    lastX=x;lastY=y;
-},{passive:true});
+/* ================================
+   ROZGLĄDANIE
+================================ */
 
-look.addEventListener("touchend",()=>looking=false);
+const look=
+    document.getElementById(
+        "look"
+    );
 
-/* =========================
-   INTERACTION SYSTEM
-========================= */
+let looking=false;
+let lastX=0;
+let lastY=0;
 
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
 
-function showMessage(t){
-    const el=document.getElementById("message");
-    el.textContent=t;
-    el.style.display="block";
-    setTimeout(()=>el.style.display="none",3000);
+look.addEventListener(
+    "touchstart",
+    e=>{
+
+        looking=true;
+
+        lastX=
+            e.touches[0].clientX;
+
+        lastY=
+            e.touches[0].clientY;
+
+    },
+    {passive:true}
+);
+
+
+look.addEventListener(
+    "touchmove",
+    e=>{
+
+        if(!looking)return;
+
+        const x=
+            e.touches[0].clientX;
+
+        const y=
+            e.touches[0].clientY;
+
+        const dx=x-lastX;
+        const dy=y-lastY;
+
+        lastX=x;
+        lastY=y;
+
+        yaw-=dx*.004;
+        pitch-=dy*.004;
+
+        pitch=
+            THREE.MathUtils.clamp(
+                pitch,
+                -1.4,
+                1.4
+            );
+
+    },
+    {passive:true}
+);
+
+
+look.addEventListener(
+    "touchend",
+    ()=>{
+        looking=false;
+    }
+);
+
+
+/* ================================
+   RUCH
+================================ */
+
+const clock=
+    new THREE.Clock();
+
+
+function movePlayer(){
+
+    const dt=
+        Math.min(
+            clock.getDelta(),
+            .05
+        );
+
+    let forward=0;
+    let side=0;
+
+
+    if(
+        keys.KeyW ||
+        keys.ArrowUp
+    ){
+        forward++;
+    }
+
+    if(
+        keys.KeyS ||
+        keys.ArrowDown
+    ){
+        forward--;
+    }
+
+    if(
+        keys.KeyA ||
+        keys.ArrowLeft
+    ){
+        side--;
+    }
+
+    if(
+        keys.KeyD ||
+        keys.ArrowRight
+    ){
+        side++;
+    }
+
+
+    forward+=-joyY;
+    side+=joyX;
+
+
+    const length=
+        Math.hypot(
+            forward,
+            side
+        );
+
+
+    if(length>1){
+
+        forward/=length;
+        side/=length;
+
+    }
+
+
+    const forwardVector=
+        new THREE.Vector3(
+            Math.sin(yaw),
+            0,
+            Math.cos(yaw)
+        );
+
+
+    const rightVector=
+        new THREE.Vector3(
+            Math.cos(yaw),
+            0,
+            -Math.sin(yaw)
+        );
+
+
+    camera.position.addScaledVector(
+        forwardVector,
+        forward*playerSpeed*dt
+    );
+
+
+    camera.position.addScaledVector(
+        rightVector,
+        side*playerSpeed*dt
+    );
+
+
+    camera.position.y=1.7;
+
+
+    camera.position.x=
+        THREE.MathUtils.clamp(
+            camera.position.x,
+            -110,
+            110
+        );
+
+    camera.position.z=
+        THREE.MathUtils.clamp(
+            camera.position.z,
+            -110,
+            110
+        );
+
+
+    camera.rotation.order="YXZ";
+
+    camera.rotation.y=yaw;
+    camera.rotation.x=pitch;
 }
+
+
+/* ================================
+   NPC AI
+================================ */
+
+function updateNPCs(){
+
+    for(const n of npcs){
+
+        if(
+            !n.userData.target ||
+            n.userData.target.distanceTo(
+                n.position
+            )<2
+        ){
+
+            n.userData.target=
+                new THREE.Vector3(
+                    (Math.random()-.5)*180,
+                    0,
+                    (Math.random()-.5)*180
+                );
+
+        }
+
+
+        const target=
+            n.userData.target;
+
+        const dx=
+            target.x-n.position.x;
+
+        const dz=
+            target.z-n.position.z;
+
+        const distance=
+            Math.hypot(dx,dz);
+
+
+        if(distance>1){
+
+            n.position.x+=
+                dx/distance*.015;
+
+            n.position.z+=
+                dz/distance*.015;
+
+            n.rotation.y=
+                Math.atan2(dx,dz);
+
+        }
+    }
+}
+
+
+/* ================================
+   INTERAKCJA
+================================ */
+
+const raycaster=
+    new THREE.Raycaster();
+
+const center=
+    new THREE.Vector2(0,0);
+
 
 function interact(){
 
-    raycaster.setFromCamera(center,camera);
-    const hits=raycaster.intersectObjects(scene.children,true);
+    raycaster.setFromCamera(
+        center,
+        camera
+    );
+
+
+    const hits=
+        raycaster.intersectObjects(
+            interactables,
+            true
+        );
+
 
     if(!hits.length){
-        showMessage("Brak interakcji.");
+
+        message(
+            "Podejdź bliżej do osoby lub budynku."
+        );
+
         return;
     }
 
-    let obj=hits[0].object;
 
-    while(obj.parent && !obj.userData.type){
-        obj=obj.parent;
+    let object=
+        hits[0].object;
+
+
+    while(
+        object.parent &&
+        !object.userData.type
+    ){
+
+        object=object.parent;
+
     }
 
-    if(obj.userData.type==="npc"){
-        obj.userData.relationship+=5;
-        game.mood=Math.min(100,game.mood+2);
-        showMessage("👤 "+obj.userData.name+": rozmowa + relacja");
-    }
 
-    if(obj.userData.type==="building"){
-        showMessage("🏢 "+obj.userData.name);
-    }
+    if(
+        object.userData.type==="npc"
+    ){
 
-    if(obj.userData.type==="car"){
-        showMessage("🚗 pojazd system test");
-    }
+        talk(object);
 
-    save();
+    }
+    else if(
+        object.userData.type==="building"
+    ){
+
+        buildingAction(
+            object.userData.name
+        );
+
+    }
 }
 
-document.getElementById("interact").onclick=interact;
 
-/* =========================
-   TIME SYSTEM
-========================= */
+/* ================================
+   NPC ROZMOWA
+================================ */
 
-function updateTime(){
+function talk(n){
 
-    game.minute+=0.08;
+    n.userData.relation+=5;
 
-    if(game.minute>=60){
-        game.minute=0;
-        game.hour++;
-    }
+    game.mood+=3;
+    game.aura+=1;
 
-    if(game.hour>=24)game.hour=0;
+    clamp();
 
-    const t=(game.hour+game.minute/60)/24;
-    const angle=t*Math.PI*2-Math.PI/2;
+    message(
+        "💬 "+
+        n.userData.name+
+        ": Fajnie Cię widzieć! Relacja +5"
+    );
 
-    sun.position.x=Math.cos(angle)*120;
-    sun.position.y=Math.sin(angle)*120;
+    save();
+    updateUI();
+}
 
-    const daylight=Math.max
+
+/* ================================
+   BUDYNKI
+================================ */
+
+function buil
